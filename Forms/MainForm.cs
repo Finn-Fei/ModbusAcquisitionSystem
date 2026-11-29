@@ -861,6 +861,10 @@ namespace ModbusAcquisitionSystem
             dgvReport.DataSource = dt;
             dgvReport.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill; // 自动填满
 
+            // 5.1 序号/时间列给固定权重，避免点位列一多就被挤成省略号
+            if (dgvReport.Columns.Contains("序号")) dgvReport.Columns["序号"].MinimumWidth = 58;
+            if (dgvReport.Columns.Contains("采集时间")) dgvReport.Columns["采集时间"].MinimumWidth = 172;
+
             // 6. 刷新统计表
             UpdateStatistics();
         }

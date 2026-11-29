@@ -604,9 +604,9 @@ namespace ModbusAcquisitionSystem
             splitContainerChart.Panel2.BackColor = Color.FromArgb(242, 245, 250);
             splitContainerChart.Panel2.Controls.Add(cardCurves);
             splitContainerChart.Panel2.Padding = new Padding(10, 0, 0, 0);
-            splitContainerChart.Panel2MinSize = 170;
+            splitContainerChart.Panel2MinSize = 210;
             splitContainerChart.Size = new Size(1044, 420);
-            splitContainerChart.SplitterDistance = 864;
+            splitContainerChart.SplitterDistance = 815;
             splitContainerChart.SplitterWidth = 2;
             splitContainerChart.TabIndex = 0;
             // 
@@ -786,6 +786,7 @@ namespace ModbusAcquisitionSystem
             // colTagName
             // 
             colTagName.DataPropertyName = "Name";
+            colTagName.FillWeight = 150F;
             colTagName.HeaderText = "点位名称";
             colTagName.MinimumWidth = 6;
             colTagName.Name = "colTagName";
@@ -793,6 +794,7 @@ namespace ModbusAcquisitionSystem
             // colTagDevice
             // 
             colTagDevice.DataPropertyName = "BindDeviceName";
+            colTagDevice.FillWeight = 135F;
             colTagDevice.HeaderText = "所属设备";
             colTagDevice.MinimumWidth = 6;
             colTagDevice.Name = "colTagDevice";
@@ -800,6 +802,7 @@ namespace ModbusAcquisitionSystem
             // colTagAddr
             // 
             colTagAddr.DataPropertyName = "Address";
+            colTagAddr.FillWeight = 80F;
             colTagAddr.HeaderText = "地址";
             colTagAddr.MinimumWidth = 6;
             colTagAddr.Name = "colTagAddr";
@@ -807,6 +810,7 @@ namespace ModbusAcquisitionSystem
             // colTagFunc
             // 
             colTagFunc.DataPropertyName = "FunctionCode";
+            colTagFunc.FillWeight = 95F;
             colTagFunc.HeaderText = "功能码";
             colTagFunc.Items.AddRange(new object[] { "03", "04" });
             colTagFunc.MinimumWidth = 6;
@@ -815,6 +819,7 @@ namespace ModbusAcquisitionSystem
             // colTagType
             // 
             colTagType.DataPropertyName = "DataType";
+            colTagType.FillWeight = 115F;
             colTagType.HeaderText = "数据类型";
             colTagType.Items.AddRange(new object[] { "Int16", "UInt16", "Float32" });
             colTagType.MinimumWidth = 6;
@@ -823,6 +828,7 @@ namespace ModbusAcquisitionSystem
             // colTagOrder
             // 
             colTagOrder.DataPropertyName = "WordOrder";
+            colTagOrder.FillWeight = 105F;
             colTagOrder.HeaderText = "字序";
             colTagOrder.Items.AddRange(new object[] { "ABCD", "CDAB" });
             colTagOrder.MinimumWidth = 6;
@@ -831,6 +837,7 @@ namespace ModbusAcquisitionSystem
             // colTagScale
             // 
             colTagScale.DataPropertyName = "Scale";
+            colTagScale.FillWeight = 80F;
             colTagScale.HeaderText = "系数";
             colTagScale.MinimumWidth = 6;
             colTagScale.Name = "colTagScale";
@@ -840,6 +847,7 @@ namespace ModbusAcquisitionSystem
             // colTagOffset
             // 
             colTagOffset.DataPropertyName = "Offset";
+            colTagOffset.FillWeight = 80F;
             colTagOffset.HeaderText = "偏移";
             colTagOffset.MinimumWidth = 6;
             colTagOffset.Name = "colTagOffset";
@@ -849,6 +857,7 @@ namespace ModbusAcquisitionSystem
             // colTagUnit
             // 
             colTagUnit.DataPropertyName = "Unit";
+            colTagUnit.FillWeight = 80F;
             colTagUnit.HeaderText = "单位";
             colTagUnit.MinimumWidth = 6;
             colTagUnit.Name = "colTagUnit";
@@ -856,6 +865,7 @@ namespace ModbusAcquisitionSystem
             // colTagDec
             // 
             colTagDec.DataPropertyName = "Decimals";
+            colTagDec.FillWeight = 80F;
             colTagDec.HeaderText = "小数位";
             colTagDec.MinimumWidth = 6;
             colTagDec.Name = "colTagDec";
@@ -864,6 +874,7 @@ namespace ModbusAcquisitionSystem
             // 
             colTagEnable.DataPropertyName = "Enabled";
             colTagEnable.FalseValue = false;
+            colTagEnable.FillWeight = 70F;
             colTagEnable.HeaderText = "启用";
             colTagEnable.MinimumWidth = 6;
             colTagEnable.Name = "colTagEnable";

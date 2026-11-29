@@ -178,7 +178,7 @@ namespace ModbusAcquisitionSystem.UI
             }
 
             var fore = Checked ? Theme.Text : Theme.TextFaint;
-            var textRect = new RectangleF(x + 18f, rect.Y, rect.Right - x - 22f, rect.Height);
+            var textRect = new RectangleF(x + 16f, rect.Y, rect.Right - x - 12f, rect.Height);
             TextRenderer.DrawText(g, Text, Font, Rectangle.Round(textRect), fore,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
                 TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);

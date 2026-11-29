@@ -4,6 +4,26 @@
 
 > 面向实验室、工控现场的小型采集场景：不用装数据库、不用配服务端，双击运行，配置文件就是数据源。
 
+## 界面预览
+
+### 浅色主题（默认）
+
+| 设备配置 | 寄存器配置 |
+| :---: | :---: |
+| ![设备配置](docs/screenshots/device.png) | ![寄存器配置](docs/screenshots/register.png) |
+
+| 实时监控 | 数据报表 |
+| :---: | :---: |
+| ![实时监控](docs/screenshots/monitor.png) | ![数据报表](docs/screenshots/report.png) |
+
+### 深色 / 工业绿
+
+| 深色主题 | 工业绿主题 |
+| :---: | :---: |
+| ![深色主题](docs/screenshots/theme-dark.png) | ![工业绿主题](docs/screenshots/theme-industrial.png) |
+
+> 截图中的数据由本地 Modbus TCP 模拟从站产生，不是真实设备。
+
 ## 功能特性
 
 ### 设备与点位管理
@@ -106,6 +126,7 @@ copy config.example.json config.json
 ├─ Models/         设备、点位、实时行、历史记录模型
 ├─ Services/       配置读写、Modbus 连接、数据解析、轮询引擎
 ├─ UI/             主题令牌、皮肤、自绘控件（圆角按钮 / 导航 / 卡片 / 换肤器）
+├─ docs/screenshots/ 界面截图
 ├─ Program.cs      入口
 ├─ config.example.json
 └─ ModbusAcquisitionSystem.slnx
