@@ -20,6 +20,10 @@ config.json
 ui.skin
 ExcelData/
 
+# 发布产物
+dist/
+Properties/PublishProfiles/*.pubxml.user
+
 # 工具与杂项
 .workbuddy/
 *.log

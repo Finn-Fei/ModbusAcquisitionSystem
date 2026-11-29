@@ -1,0 +1,25 @@
+Modbus 采集与实时监控系统 —— 精简版（需要 .NET 10 桌面运行时）
+=================================================================
+
+本包体积小，但运行前必须先安装 .NET 10 Desktop Runtime（x64），
+否则双击会提示缺少框架、无法启动。
+
+【安装运行时】
+1. 打开 https://dotnet.microsoft.com/download/dotnet/10.0
+2. 选择「.NET Desktop Runtime 10.x」→ Windows → x64 → 下载安装。
+3. 装完无需重启，直接双击 ModbusAcquisitionSystem.exe。
+
+命令行检查是否已安装：
+    dotnet --list-runtimes
+
+输出里应包含一行：
+    Microsoft.WindowsDesktop.App 10.x.x
+
+【与独立运行版的区别】
+功能完全一致，只是把 .NET 运行时留给系统提供。适合批量部署到已经装过
+.NET 10 的机器，或者临时下载、不想下 60 多 MB 的场景。
+
+【其余说明】
+配置项、数据目录、常见问题与独立运行版相同，见包内 README 或项目主页。
+
+项目主页：https://github.com/Icemoon1115/ModbusAcquisitionSystem

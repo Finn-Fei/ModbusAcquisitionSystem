@@ -39,15 +39,15 @@ namespace ModbusAcquisitionSystem
             btnStop = new RoundedButton();
             btnStart = new RoundedButton();
             panelLeft = new Panel();
-            lblMenu = new Label();
-            btnNavReport = new NavButton();
-            btnNavMonitor = new NavButton();
-            btnNavRegister = new NavButton();
-            btnNavDevice = new NavButton();
             panelNavFooter = new Panel();
             skinSwitcher1 = new SkinSwitcher();
             lblSkin = new Label();
             lblVersion = new Label();
+            btnNavReport = new NavButton();
+            btnNavMonitor = new NavButton();
+            btnNavRegister = new NavButton();
+            btnNavDevice = new NavButton();
+            lblMenu = new Label();
             panelMain = new Panel();
             panelReport = new Panel();
             tlpReport = new TableLayoutPanel();
@@ -211,33 +211,41 @@ namespace ModbusAcquisitionSystem
             // 
             lblStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblStatus.BackColor = Color.Transparent;
+            lblStatus.Font = new Font("Microsoft YaHei UI", 8.25F);
             lblStatus.Location = new Point(718, 18);
             lblStatus.Name = "lblStatus";
-            lblStatus.Size = new Size(300, 36);
+            lblStatus.Size = new Size(96, 36);
             lblStatus.TabIndex = 3;
             lblStatus.Text = "待机";
+            lblStatus.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // btnStop
             // 
             btnStop.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnStop.FlatStyle = FlatStyle.Flat;
+            btnStop.Font = new Font("Microsoft YaHei UI", 9F);
             btnStop.Location = new Point(1034, 17);
             btnStop.Name = "btnStop";
             btnStop.Radius = 9;
             btnStop.Size = new Size(100, 38);
             btnStop.TabIndex = 1;
             btnStop.Text = "停止采集";
+            btnStop.UseVisualStyleBackColor = false;
             btnStop.Variant = ButtonVariant.Danger;
             btnStop.Click += btnStop_Click;
             // 
             // btnStart
             // 
             btnStart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnStart.FlatStyle = FlatStyle.Flat;
+            btnStart.Font = new Font("Microsoft YaHei UI", 9F);
             btnStart.Location = new Point(1144, 17);
             btnStart.Name = "btnStart";
             btnStart.Radius = 9;
             btnStart.Size = new Size(112, 38);
             btnStart.TabIndex = 0;
             btnStart.Text = "开始采集";
+            btnStart.UseVisualStyleBackColor = false;
             btnStart.Variant = ButtonVariant.Success;
             btnStart.Click += btnStart_Click;
             // 
@@ -255,64 +263,6 @@ namespace ModbusAcquisitionSystem
             panelLeft.Name = "panelLeft";
             panelLeft.Size = new Size(200, 748);
             panelLeft.TabIndex = 1;
-            // 
-            // lblMenu
-            // 
-            lblMenu.AutoSize = false;
-            lblMenu.Dock = DockStyle.Top;
-            lblMenu.Font = new Font("Microsoft YaHei UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 134);
-            lblMenu.ForeColor = Color.FromArgb(152, 162, 178);
-            lblMenu.Location = new Point(0, 0);
-            lblMenu.Name = "lblMenu";
-            lblMenu.Padding = new Padding(26, 0, 0, 0);
-            lblMenu.Size = new Size(200, 40);
-            lblMenu.TabIndex = 6;
-            lblMenu.Text = "功能菜单";
-            lblMenu.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // btnNavReport
-            // 
-            btnNavReport.Dock = DockStyle.Top;
-            btnNavReport.Glyph = NavGlyph.Report;
-            btnNavReport.Location = new Point(0, 180);
-            btnNavReport.Name = "btnNavReport";
-            btnNavReport.Size = new Size(200, 48);
-            btnNavReport.TabIndex = 5;
-            btnNavReport.Text = "数据报表";
-            btnNavReport.Click += btnNavReport_Click;
-            // 
-            // btnNavMonitor
-            // 
-            btnNavMonitor.Dock = DockStyle.Top;
-            btnNavMonitor.Glyph = NavGlyph.Monitor;
-            btnNavMonitor.Location = new Point(0, 132);
-            btnNavMonitor.Name = "btnNavMonitor";
-            btnNavMonitor.Size = new Size(200, 48);
-            btnNavMonitor.TabIndex = 4;
-            btnNavMonitor.Text = "实时监控";
-            btnNavMonitor.Click += btnNavMonitor_Click;
-            // 
-            // btnNavRegister
-            // 
-            btnNavRegister.Dock = DockStyle.Top;
-            btnNavRegister.Glyph = NavGlyph.Register;
-            btnNavRegister.Location = new Point(0, 84);
-            btnNavRegister.Name = "btnNavRegister";
-            btnNavRegister.Size = new Size(200, 48);
-            btnNavRegister.TabIndex = 3;
-            btnNavRegister.Text = "寄存器配置";
-            btnNavRegister.Click += btnNavRegister_Click;
-            // 
-            // btnNavDevice
-            // 
-            btnNavDevice.Dock = DockStyle.Top;
-            btnNavDevice.Glyph = NavGlyph.Device;
-            btnNavDevice.Location = new Point(0, 36);
-            btnNavDevice.Name = "btnNavDevice";
-            btnNavDevice.Size = new Size(200, 48);
-            btnNavDevice.TabIndex = 2;
-            btnNavDevice.Text = "设备配置";
-            btnNavDevice.Click += btnNavDevice_Click;
             // 
             // panelNavFooter
             // 
@@ -355,6 +305,79 @@ namespace ModbusAcquisitionSystem
             lblVersion.TabIndex = 0;
             lblVersion.Text = "Modbus 采集 · v1.0";
             lblVersion.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // btnNavReport
+            // 
+            btnNavReport.Dock = DockStyle.Top;
+            btnNavReport.FlatStyle = FlatStyle.Flat;
+            btnNavReport.Font = new Font("Microsoft YaHei UI", 9F);
+            btnNavReport.Glyph = NavGlyph.Report;
+            btnNavReport.Location = new Point(0, 184);
+            btnNavReport.Name = "btnNavReport";
+            btnNavReport.Size = new Size(200, 48);
+            btnNavReport.TabIndex = 5;
+            btnNavReport.Text = "数据报表";
+            btnNavReport.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavReport.UseVisualStyleBackColor = false;
+            btnNavReport.Click += btnNavReport_Click;
+            // 
+            // btnNavMonitor
+            // 
+            btnNavMonitor.Dock = DockStyle.Top;
+            btnNavMonitor.FlatStyle = FlatStyle.Flat;
+            btnNavMonitor.Font = new Font("Microsoft YaHei UI", 9F);
+            btnNavMonitor.Glyph = NavGlyph.Monitor;
+            btnNavMonitor.Location = new Point(0, 136);
+            btnNavMonitor.Name = "btnNavMonitor";
+            btnNavMonitor.Size = new Size(200, 48);
+            btnNavMonitor.TabIndex = 4;
+            btnNavMonitor.Text = "实时监控";
+            btnNavMonitor.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavMonitor.UseVisualStyleBackColor = false;
+            btnNavMonitor.Click += btnNavMonitor_Click;
+            // 
+            // btnNavRegister
+            // 
+            btnNavRegister.Dock = DockStyle.Top;
+            btnNavRegister.FlatStyle = FlatStyle.Flat;
+            btnNavRegister.Font = new Font("Microsoft YaHei UI", 9F);
+            btnNavRegister.Glyph = NavGlyph.Register;
+            btnNavRegister.Location = new Point(0, 88);
+            btnNavRegister.Name = "btnNavRegister";
+            btnNavRegister.Size = new Size(200, 48);
+            btnNavRegister.TabIndex = 3;
+            btnNavRegister.Text = "寄存器配置";
+            btnNavRegister.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavRegister.UseVisualStyleBackColor = false;
+            btnNavRegister.Click += btnNavRegister_Click;
+            // 
+            // btnNavDevice
+            // 
+            btnNavDevice.Dock = DockStyle.Top;
+            btnNavDevice.FlatStyle = FlatStyle.Flat;
+            btnNavDevice.Font = new Font("Microsoft YaHei UI", 9F);
+            btnNavDevice.Glyph = NavGlyph.Device;
+            btnNavDevice.Location = new Point(0, 40);
+            btnNavDevice.Name = "btnNavDevice";
+            btnNavDevice.Size = new Size(200, 48);
+            btnNavDevice.TabIndex = 2;
+            btnNavDevice.Text = "设备配置";
+            btnNavDevice.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavDevice.UseVisualStyleBackColor = false;
+            btnNavDevice.Click += btnNavDevice_Click;
+            // 
+            // lblMenu
+            // 
+            lblMenu.Dock = DockStyle.Top;
+            lblMenu.Font = new Font("Microsoft YaHei UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 134);
+            lblMenu.ForeColor = Color.FromArgb(152, 162, 178);
+            lblMenu.Location = new Point(0, 0);
+            lblMenu.Name = "lblMenu";
+            lblMenu.Padding = new Padding(26, 0, 0, 0);
+            lblMenu.Size = new Size(200, 40);
+            lblMenu.TabIndex = 6;
+            lblMenu.Text = "功能菜单";
+            lblMenu.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelMain
             // 
@@ -400,9 +423,12 @@ namespace ModbusAcquisitionSystem
             // 
             // cardReport
             // 
+            cardReport.BackColor = Color.FromArgb(255, 255, 255);
+            cardReport.CardColor = Color.FromArgb(255, 255, 255);
             cardReport.Controls.Add(dgvReport);
             cardReport.Controls.Add(lblReportTitle);
             cardReport.Dock = DockStyle.Fill;
+            cardReport.Font = new Font("Microsoft YaHei UI", 9F);
             cardReport.Location = new Point(0, 10);
             cardReport.Margin = new Padding(0, 10, 0, 10);
             cardReport.Name = "cardReport";
@@ -416,10 +442,12 @@ namespace ModbusAcquisitionSystem
             dgvReport.AllowUserToDeleteRows = false;
             dgvReport.BackgroundColor = Color.White;
             dgvReport.BorderStyle = BorderStyle.None;
+            dgvReport.ColumnHeadersHeight = 29;
             dgvReport.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvReport.Dock = DockStyle.Fill;
             dgvReport.Location = new Point(16, 40);
             dgvReport.Name = "dgvReport";
+            dgvReport.RowHeadersWidth = 51;
             dgvReport.Size = new Size(1012, 318);
             dgvReport.TabIndex = 1;
             // 
@@ -437,11 +465,14 @@ namespace ModbusAcquisitionSystem
             // 
             // cardStats
             // 
+            cardStats.BackColor = Color.FromArgb(255, 255, 255);
+            cardStats.CardColor = Color.FromArgb(255, 255, 255);
             cardStats.Controls.Add(dgvStatistics);
             cardStats.Controls.Add(lblStatsTitle);
             cardStats.Dock = DockStyle.Fill;
+            cardStats.Font = new Font("Microsoft YaHei UI", 9F);
             cardStats.Location = new Point(0, 394);
-            cardStats.Margin = new Padding(0, 0, 0, 0);
+            cardStats.Margin = new Padding(0);
             cardStats.Name = "cardStats";
             cardStats.Padding = new Padding(16, 12, 16, 16);
             cardStats.Size = new Size(1044, 242);
@@ -453,10 +484,12 @@ namespace ModbusAcquisitionSystem
             dgvStatistics.AllowUserToDeleteRows = false;
             dgvStatistics.BackgroundColor = Color.White;
             dgvStatistics.BorderStyle = BorderStyle.None;
+            dgvStatistics.ColumnHeadersHeight = 29;
             dgvStatistics.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvStatistics.Dock = DockStyle.Fill;
             dgvStatistics.Location = new Point(16, 40);
             dgvStatistics.Name = "dgvStatistics";
+            dgvStatistics.RowHeadersWidth = 51;
             dgvStatistics.Size = new Size(1012, 186);
             dgvStatistics.TabIndex = 1;
             // 
@@ -474,12 +507,15 @@ namespace ModbusAcquisitionSystem
             // 
             // panel3
             // 
+            panel3.BackColor = Color.FromArgb(255, 255, 255);
+            panel3.CardColor = Color.FromArgb(255, 255, 255);
             panel3.Controls.Add(chkAutoExport);
             panel3.Controls.Add(btnBrowsePath);
             panel3.Controls.Add(inputHostPath);
             panel3.Controls.Add(btndaochu);
             panel3.Controls.Add(btnrefresh);
             panel3.Dock = DockStyle.Top;
+            panel3.Font = new Font("Microsoft YaHei UI", 9F);
             panel3.Location = new Point(0, 0);
             panel3.Name = "panel3";
             panel3.Padding = new Padding(16, 12, 16, 12);
@@ -488,7 +524,7 @@ namespace ModbusAcquisitionSystem
             // 
             // chkAutoExport
             // 
-            chkAutoExport.AutoSize = false;
+            chkAutoExport.BackColor = Color.Transparent;
             chkAutoExport.Font = new Font("Microsoft YaHei UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 134);
             chkAutoExport.ForeColor = Color.FromArgb(107, 118, 136);
             chkAutoExport.Location = new Point(696, 18);
@@ -496,24 +532,27 @@ namespace ModbusAcquisitionSystem
             chkAutoExport.Size = new Size(236, 22);
             chkAutoExport.TabIndex = 4;
             chkAutoExport.Text = "停止采集时自动生成 Excel 表";
+            chkAutoExport.UseVisualStyleBackColor = false;
             // 
             // btnBrowsePath
             // 
+            btnBrowsePath.FlatStyle = FlatStyle.Flat;
+            btnBrowsePath.Font = new Font("Microsoft YaHei UI", 9F);
             btnBrowsePath.Location = new Point(596, 10);
             btnBrowsePath.Name = "btnBrowsePath";
-            btnBrowsePath.Radius = 8;
             btnBrowsePath.Size = new Size(84, 36);
             btnBrowsePath.TabIndex = 3;
             btnBrowsePath.Text = "浏览";
-            btnBrowsePath.Variant = ButtonVariant.Secondary;
+            btnBrowsePath.UseVisualStyleBackColor = false;
             btnBrowsePath.Click += btnBrowsePath_Click;
             // 
             // inputHostPath
             // 
+            inputHostPath.BackColor = Color.FromArgb(255, 255, 255);
             inputHostPath.Controls.Add(txtExportPath);
             inputHostPath.Location = new Point(208, 10);
             inputHostPath.Name = "inputHostPath";
-            inputHostPath.Radius = 8;
+            inputHostPath.Padding = new Padding(12, 0, 12, 0);
             inputHostPath.Size = new Size(380, 36);
             inputHostPath.TabIndex = 2;
             // 
@@ -531,24 +570,27 @@ namespace ModbusAcquisitionSystem
             // 
             // btndaochu
             // 
+            btndaochu.FlatStyle = FlatStyle.Flat;
+            btndaochu.Font = new Font("Microsoft YaHei UI", 9F);
             btndaochu.Location = new Point(108, 10);
             btndaochu.Name = "btndaochu";
-            btndaochu.Radius = 8;
             btndaochu.Size = new Size(88, 36);
             btndaochu.TabIndex = 1;
             btndaochu.Text = "导出";
+            btndaochu.UseVisualStyleBackColor = false;
             btndaochu.Variant = ButtonVariant.Primary;
             btndaochu.Click += btndaochu_Click;
             // 
             // btnrefresh
             // 
+            btnrefresh.FlatStyle = FlatStyle.Flat;
+            btnrefresh.Font = new Font("Microsoft YaHei UI", 9F);
             btnrefresh.Location = new Point(16, 10);
             btnrefresh.Name = "btnrefresh";
-            btnrefresh.Radius = 8;
             btnrefresh.Size = new Size(84, 36);
             btnrefresh.TabIndex = 0;
             btnrefresh.Text = "刷新";
-            btnrefresh.Variant = ButtonVariant.Secondary;
+            btnrefresh.UseVisualStyleBackColor = false;
             btnrefresh.Click += btnrefresh_Click;
             // 
             // panelMonitor
@@ -606,18 +648,21 @@ namespace ModbusAcquisitionSystem
             splitContainerChart.Panel2.Padding = new Padding(10, 0, 0, 0);
             splitContainerChart.Panel2MinSize = 210;
             splitContainerChart.Size = new Size(1044, 420);
-            splitContainerChart.SplitterDistance = 815;
+            splitContainerChart.SplitterDistance = 817;
             splitContainerChart.SplitterWidth = 2;
             splitContainerChart.TabIndex = 0;
             // 
             // cardChart
             // 
+            cardChart.BackColor = Color.FromArgb(255, 255, 255);
+            cardChart.CardColor = Color.FromArgb(255, 255, 255);
             cardChart.Controls.Add(formsPlot);
             cardChart.Dock = DockStyle.Fill;
+            cardChart.Font = new Font("Microsoft YaHei UI", 9F);
             cardChart.Location = new Point(0, 0);
             cardChart.Name = "cardChart";
             cardChart.Padding = new Padding(8);
-            cardChart.Size = new Size(864, 420);
+            cardChart.Size = new Size(817, 420);
             cardChart.TabIndex = 0;
             // 
             // formsPlot
@@ -626,19 +671,22 @@ namespace ModbusAcquisitionSystem
             formsPlot.Dock = DockStyle.Fill;
             formsPlot.Location = new Point(8, 8);
             formsPlot.Name = "formsPlot";
-            formsPlot.Size = new Size(848, 404);
+            formsPlot.Size = new Size(801, 404);
             formsPlot.TabIndex = 1;
             formsPlot.MouseLeave += formsPlot_MouseLeave;
             // 
             // cardCurves
             // 
+            cardCurves.BackColor = Color.FromArgb(255, 255, 255);
+            cardCurves.CardColor = Color.FromArgb(255, 255, 255);
             cardCurves.Controls.Add(flowLayoutCurves);
             cardCurves.Controls.Add(lblCurves);
             cardCurves.Dock = DockStyle.Fill;
+            cardCurves.Font = new Font("Microsoft YaHei UI", 9F);
             cardCurves.Location = new Point(10, 0);
             cardCurves.Name = "cardCurves";
             cardCurves.Padding = new Padding(12, 12, 8, 12);
-            cardCurves.Size = new Size(170, 420);
+            cardCurves.Size = new Size(215, 420);
             cardCurves.TabIndex = 0;
             // 
             // flowLayoutCurves
@@ -649,7 +697,7 @@ namespace ModbusAcquisitionSystem
             flowLayoutCurves.FlowDirection = FlowDirection.TopDown;
             flowLayoutCurves.Location = new Point(12, 40);
             flowLayoutCurves.Name = "flowLayoutCurves";
-            flowLayoutCurves.Size = new Size(150, 368);
+            flowLayoutCurves.Size = new Size(195, 368);
             flowLayoutCurves.TabIndex = 0;
             flowLayoutCurves.WrapContents = false;
             // 
@@ -660,16 +708,19 @@ namespace ModbusAcquisitionSystem
             lblCurves.ForeColor = Color.FromArgb(31, 41, 55);
             lblCurves.Location = new Point(12, 12);
             lblCurves.Name = "lblCurves";
-            lblCurves.Size = new Size(150, 28);
+            lblCurves.Size = new Size(195, 28);
             lblCurves.TabIndex = 1;
             lblCurves.Text = "显示曲线";
             lblCurves.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // cardRealtime
             // 
+            cardRealtime.BackColor = Color.FromArgb(255, 255, 255);
+            cardRealtime.CardColor = Color.FromArgb(255, 255, 255);
             cardRealtime.Controls.Add(dgvRealtime);
             cardRealtime.Controls.Add(lblRealtimeTitle);
             cardRealtime.Dock = DockStyle.Fill;
+            cardRealtime.Font = new Font("Microsoft YaHei UI", 9F);
             cardRealtime.Location = new Point(0, 10);
             cardRealtime.Name = "cardRealtime";
             cardRealtime.Padding = new Padding(16, 12, 16, 16);
@@ -683,12 +734,14 @@ namespace ModbusAcquisitionSystem
             dgvRealtime.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvRealtime.BackgroundColor = Color.White;
             dgvRealtime.BorderStyle = BorderStyle.None;
+            dgvRealtime.ColumnHeadersHeight = 29;
             dgvRealtime.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvRealtime.Columns.AddRange(new DataGridViewColumn[] { colRtTag, colRtValue, colRtUnit, colRtTime, colRtStatus });
             dgvRealtime.Dock = DockStyle.Fill;
             dgvRealtime.Location = new Point(16, 40);
             dgvRealtime.Name = "dgvRealtime";
             dgvRealtime.ReadOnly = true;
+            dgvRealtime.RowHeadersWidth = 51;
             dgvRealtime.Size = new Size(1012, 228);
             dgvRealtime.TabIndex = 0;
             dgvRealtime.CellFormatting += dgvRealtime_CellFormatting;
@@ -704,7 +757,6 @@ namespace ModbusAcquisitionSystem
             // colRtValue
             // 
             colRtValue.DataPropertyName = "Value";
-            colRtValue.DefaultCellStyle = new DataGridViewCellStyle { Format = "F2" };
             colRtValue.HeaderText = "数值";
             colRtValue.MinimumWidth = 6;
             colRtValue.Name = "colRtValue";
@@ -758,9 +810,12 @@ namespace ModbusAcquisitionSystem
             // 
             // cardRegister
             // 
+            cardRegister.BackColor = Color.FromArgb(255, 255, 255);
+            cardRegister.CardColor = Color.FromArgb(255, 255, 255);
             cardRegister.Controls.Add(dgvTags);
             cardRegister.Controls.Add(panelRegistertoolbar);
             cardRegister.Dock = DockStyle.Fill;
+            cardRegister.Font = new Font("Microsoft YaHei UI", 9F);
             cardRegister.Location = new Point(0, 0);
             cardRegister.Name = "cardRegister";
             cardRegister.Padding = new Padding(16, 14, 16, 16);
@@ -774,11 +829,13 @@ namespace ModbusAcquisitionSystem
             dgvTags.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTags.BackgroundColor = Color.White;
             dgvTags.BorderStyle = BorderStyle.None;
+            dgvTags.ColumnHeadersHeight = 29;
             dgvTags.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvTags.Columns.AddRange(new DataGridViewColumn[] { colTagName, colTagDevice, colTagAddr, colTagFunc, colTagType, colTagOrder, colTagScale, colTagOffset, colTagUnit, colTagDec, colTagEnable });
             dgvTags.Dock = DockStyle.Fill;
             dgvTags.Location = new Point(16, 70);
             dgvTags.Name = "dgvTags";
+            dgvTags.RowHeadersWidth = 51;
             dgvTags.Size = new Size(1012, 630);
             dgvTags.TabIndex = 0;
             dgvTags.DataError += dgvTags_DataError;
@@ -878,7 +935,6 @@ namespace ModbusAcquisitionSystem
             colTagEnable.HeaderText = "启用";
             colTagEnable.MinimumWidth = 6;
             colTagEnable.Name = "colTagEnable";
-            colTagEnable.SortMode = DataGridViewColumnSortMode.NotSortable;
             colTagEnable.TrueValue = true;
             // 
             // panelRegistertoolbar
@@ -908,37 +964,41 @@ namespace ModbusAcquisitionSystem
             // btnsavetag
             // 
             btnsavetag.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnsavetag.FlatStyle = FlatStyle.Flat;
+            btnsavetag.Font = new Font("Microsoft YaHei UI", 9F);
             btnsavetag.Location = new Point(904, 10);
             btnsavetag.Name = "btnsavetag";
-            btnsavetag.Radius = 8;
             btnsavetag.Size = new Size(100, 36);
             btnsavetag.TabIndex = 2;
             btnsavetag.Text = "保存";
+            btnsavetag.UseVisualStyleBackColor = false;
             btnsavetag.Variant = ButtonVariant.Primary;
             btnsavetag.Click += btnsavetag_Click;
             // 
             // btndeletetag
             // 
             btndeletetag.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btndeletetag.FlatStyle = FlatStyle.Flat;
+            btndeletetag.Font = new Font("Microsoft YaHei UI", 9F);
             btndeletetag.Location = new Point(808, 10);
             btndeletetag.Name = "btndeletetag";
-            btndeletetag.Radius = 8;
             btndeletetag.Size = new Size(88, 36);
             btndeletetag.TabIndex = 1;
             btndeletetag.Text = "删除";
-            btndeletetag.Variant = ButtonVariant.Secondary;
+            btndeletetag.UseVisualStyleBackColor = false;
             btndeletetag.Click += btndeletetag_Click;
             // 
             // btnnewaddtag
             // 
             btnnewaddtag.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnnewaddtag.FlatStyle = FlatStyle.Flat;
+            btnnewaddtag.Font = new Font("Microsoft YaHei UI", 9F);
             btnnewaddtag.Location = new Point(712, 10);
             btnnewaddtag.Name = "btnnewaddtag";
-            btnnewaddtag.Radius = 8;
             btnnewaddtag.Size = new Size(88, 36);
             btnnewaddtag.TabIndex = 0;
             btnnewaddtag.Text = "新增";
-            btnnewaddtag.Variant = ButtonVariant.Secondary;
+            btnnewaddtag.UseVisualStyleBackColor = false;
             btnnewaddtag.Click += btnnewaddtag_Click;
             // 
             // panelDevice
@@ -953,9 +1013,12 @@ namespace ModbusAcquisitionSystem
             // 
             // cardDevice
             // 
+            cardDevice.BackColor = Color.FromArgb(255, 255, 255);
+            cardDevice.CardColor = Color.FromArgb(255, 255, 255);
             cardDevice.Controls.Add(dgvDevices);
             cardDevice.Controls.Add(panelDeviceToolbar);
             cardDevice.Dock = DockStyle.Fill;
+            cardDevice.Font = new Font("Microsoft YaHei UI", 9F);
             cardDevice.Location = new Point(0, 0);
             cardDevice.Name = "cardDevice";
             cardDevice.Padding = new Padding(16, 14, 16, 16);
@@ -969,11 +1032,13 @@ namespace ModbusAcquisitionSystem
             dgvDevices.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvDevices.BackgroundColor = Color.White;
             dgvDevices.BorderStyle = BorderStyle.None;
+            dgvDevices.ColumnHeadersHeight = 29;
             dgvDevices.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvDevices.Columns.AddRange(new DataGridViewColumn[] { colDeviceName, colConnType, colPortName, colBaudRate, colIpAddress, colTcpPort, colSlaveId, Column6 });
             dgvDevices.Dock = DockStyle.Fill;
             dgvDevices.Location = new Point(16, 70);
             dgvDevices.Name = "dgvDevices";
+            dgvDevices.RowHeadersWidth = 51;
             dgvDevices.Size = new Size(1012, 630);
             dgvDevices.TabIndex = 1;
             dgvDevices.CellBeginEdit += dgvDevices_CellBeginEdit;
@@ -1066,37 +1131,41 @@ namespace ModbusAcquisitionSystem
             // btnsave
             // 
             btnsave.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnsave.FlatStyle = FlatStyle.Flat;
+            btnsave.Font = new Font("Microsoft YaHei UI", 9F);
             btnsave.Location = new Point(904, 10);
             btnsave.Name = "btnsave";
-            btnsave.Radius = 8;
             btnsave.Size = new Size(100, 36);
             btnsave.TabIndex = 2;
             btnsave.Text = "保存配置";
+            btnsave.UseVisualStyleBackColor = false;
             btnsave.Variant = ButtonVariant.Primary;
             btnsave.Click += btnsave_Click;
             // 
             // btndelete
             // 
             btndelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btndelete.FlatStyle = FlatStyle.Flat;
+            btndelete.Font = new Font("Microsoft YaHei UI", 9F);
             btndelete.Location = new Point(808, 10);
             btndelete.Name = "btndelete";
-            btndelete.Radius = 8;
             btndelete.Size = new Size(88, 36);
             btndelete.TabIndex = 1;
             btndelete.Text = "删除";
-            btndelete.Variant = ButtonVariant.Secondary;
+            btndelete.UseVisualStyleBackColor = false;
             btndelete.Click += btndelete_Click;
             // 
             // btnnewadd
             // 
             btnnewadd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnnewadd.FlatStyle = FlatStyle.Flat;
+            btnnewadd.Font = new Font("Microsoft YaHei UI", 9F);
             btnnewadd.Location = new Point(712, 10);
             btnnewadd.Name = "btnnewadd";
-            btnnewadd.Radius = 8;
             btnnewadd.Size = new Size(88, 36);
             btnnewadd.TabIndex = 0;
             btnnewadd.Text = "新增";
-            btnnewadd.Variant = ButtonVariant.Secondary;
+            btnnewadd.UseVisualStyleBackColor = false;
             btnnewadd.Click += btnnewadd_Click;
             // 
             // MainForm
@@ -1126,7 +1195,6 @@ namespace ModbusAcquisitionSystem
             cardStats.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvStatistics).EndInit();
             panel3.ResumeLayout(false);
-            panel3.PerformLayout();
             inputHostPath.ResumeLayout(false);
             inputHostPath.PerformLayout();
             panelMonitor.ResumeLayout(false);

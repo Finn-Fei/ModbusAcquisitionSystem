@@ -4,6 +4,19 @@
 
 > 面向实验室、工控现场的小型采集场景：不用装数据库、不用配服务端，双击运行，配置文件就是数据源。
 
+## 下载与运行
+
+不想装开发环境，直接拿现成的：[**Releases**](https://github.com/Icemoon1115/ModbusAcquisitionSystem/releases)
+
+| 包 | 大小 | 适用场景 |
+|---|---|---|
+| `ModbusAcquisitionSystem-*-win-x64-standalone.zip` | 约 53 MB | 自带 .NET 10 运行时，解压双击即用（**推荐**） |
+| `ModbusAcquisitionSystem-*-win-x64-framework-dependent.zip` | 约 10 MB | 已装 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) 的机器选它 |
+
+解压后目录里就三样东西：`ModbusAcquisitionSystem.exe`、`config.example.json`、`README.txt`（内含首次使用步骤与常见问题）。首次启动会在 exe 同目录生成 `config.json`。
+
+> 程序未做数字签名，个别杀毒软件会拦截未签名 exe，加白名单即可；源码完全公开，可自行编译核对。
+
 ## 界面预览
 
 ### 浅色主题（默认）
@@ -68,14 +81,20 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/<your-name>/ModbusAcquisitionSystem.git
+git clone https://github.com/Icemoon1115/ModbusAcquisitionSystem.git
 cd ModbusAcquisitionSystem
 
 # 运行
 dotnet run
 
-# 或发布单文件
-dotnet publish -c Release -r win-x64 --self-contained false
+# 或发布（输出到 bin/Release/net10.0-windows/win-x64/）
+dotnet publish -c Release
+```
+
+打包 Release 用的两个 zip（独立版 + 框架依赖版，输出到 `dist/`）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1 -Version 1.0.0
 ```
 
 首次运行没有 `config.json` 时程序以空配置启动，先在「设备管理」页添加设备，再在「点位配置」页挂点位，保存后即可开始采集。
@@ -127,6 +146,7 @@ copy config.example.json config.json
 ├─ Services/       配置读写、Modbus 连接、数据解析、轮询引擎
 ├─ UI/             主题令牌、皮肤、自绘控件（圆角按钮 / 导航 / 卡片 / 换肤器）
 ├─ docs/screenshots/ 界面截图
+├─ scripts/        打包脚本与包内说明（build-release.ps1）
 ├─ Program.cs      入口
 ├─ config.example.json
 └─ ModbusAcquisitionSystem.slnx
