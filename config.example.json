@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "1号温控表",
+    "ConnectionType": "RTU",
+    "PortName": "COM3",
+    "BaudRate": 9600,
+    "IpAddress": "127.0.0.1",
+    "TcpPort": 502,
+    "SlaveId": 1,
+    "ScanIntervalMs": 1000,
+    "Tags": [
+      {
+        "Name": "温度",
+        "Address": 0,
+        "FunctionCode": "03",
+        "DataType": "Float32",
+        "WordOrder": "CDAB",
+        "Scale": 1.0,
+        "Offset": 0.0,
+        "Unit": "℃",
+        "Decimals": 2,
+        "Enabled": true
+      }
+    ]
+  },
+  {
+    "Name": "PLC-01",
+    "ConnectionType": "TCP",
+    "PortName": "COM1",
+    "BaudRate": 9600,
+    "IpAddress": "192.168.1.10",
+    "TcpPort": 502,
+    "SlaveId": 1,
+    "ScanIntervalMs": 500,
+    "Tags": [
+      {
+        "Name": "压力",
+        "Address": 10,
+        "FunctionCode": "03",
+        "DataType": "UInt16",
+        "WordOrder": "CDAB",
+        "Scale": 0.1,
+        "Offset": 0.0,
+        "Unit": "kPa",
+        "Decimals": 1,
+        "Enabled": true
+      }
+    ]
+  }
+]

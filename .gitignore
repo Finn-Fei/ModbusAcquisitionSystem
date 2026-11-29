@@ -1,0 +1,27 @@
+# 构建产物
+bin/
+obj/
+publish/
+*.exe
+*.dll
+*.pdb
+*.cache
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# 运行时生成
+config.json
+ui.skin
+ExcelData/
+
+# 工具与杂项
+.workbuddy/
+*.log
+Thumbs.db
+.DS_Store
