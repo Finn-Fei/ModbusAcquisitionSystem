@@ -44,6 +44,21 @@ namespace ModbusAcquisitionSystem
             // 曲线勾选列表随面板宽度自适应
             flowLayoutCurves.Resize += (s, e) => ResizeCurveToggles();
 
+            // 设备改名后同步点位归属、刷新状态下拉选项
+            dgvDevices.CellValueChanged += dgvDevices_CellValueChanged;
+            dgvDevices.RowsRemoved += dgvDevices_RowsRemoved;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            // 关闭前停止采集并解除订阅，避免后台线程继续向已销毁的窗体发数据
+            _uiTimer?.Stop();
+            if (_engine != null)
+            {
+                _engine.OnDataReceived -= Engine_OnDataReceived;
+                _engine.Stop();
+            }
+            base.OnFormClosing(e);
         }
         protected override void OnShown(EventArgs e)
         {
@@ -62,7 +77,6 @@ namespace ModbusAcquisitionSystem
             _crosshair.LinePattern = ScottPlot.LinePattern.Dashed;
         }
 
-        private BindingList<TagConfig> _currentTags; // 当前选中设备的点位列表
         private BindingList<TagConfig> _allTags;
         private BindingList<DeviceConfig> _deviceList;
         private BindingList<RealtimeRow> _rtRows = new BindingList<RealtimeRow>();
@@ -82,12 +96,21 @@ namespace ModbusAcquisitionSystem
         private List<HistoryRecord> _historyData = new List<HistoryRecord>();
         private DateTime _collectionStartTime;
 
+        // 配置绑定/联动同步期间置真，屏蔽表格联动事件，防止死循环与误触发
+        private bool _isBindingConfig;
+        // 设备名编辑前的旧值，用于改名后同步点位归属
+        private string? _editingDeviceOldName;
+
         // 顶部状态胶囊的临时提示（几秒后自动回到“待机”）
         private System.Windows.Forms.Timer _statusHintTimer;
         private string _statusHintText;
 
         private void MainForm_Load(object sender, EventArgs e)
         {
+            // 版本号单一来源：csproj 的 <Version>
+            var ver = typeof(MainForm).Assembly.GetName().Version;
+            if (ver != null) lblVersion.Text = $"Modbus 采集 · v{ver.ToString(3)}";
+
             // 窗体句柄此时已创建：补一次皮肤（含深色标题栏），并同步换肤器选中态
             Skin.Apply(Skin.Current, this, persist: false);
             skinSwitcher1.Kind = Skin.Current;
@@ -126,8 +149,8 @@ namespace ModbusAcquisitionSystem
                     }
                 };
 
-                //  保存生成 JSON
-                ConfigManager.SaveConfig(devices);
+                //  保存生成 JSON（失败不阻断启动，运行时保存时会提示错误）
+                try { ConfigManager.SaveConfig(devices); } catch { }
             }
 
             _deviceList = new BindingList<DeviceConfig>(devices);
@@ -139,6 +162,10 @@ namespace ModbusAcquisitionSystem
                     dev.Tags = new List<TagConfig>();
                 }
             }
+
+            _isBindingConfig = true;
+            try
+            {
 
             // 先填好“串口名称”下拉列的候选项，再绑定数据源：
             // 反过来的话，绑定那一刻列表还是空的，已存的串口名会被解析成空值
@@ -182,18 +209,26 @@ namespace ModbusAcquisitionSystem
             dgvTags.DataSource = _allTags;
 
             // 4. 设置“所属设备”下拉框的选项
-            var colTagDevice = dgvTags.Columns["colTagDevice"] as DataGridViewComboBoxColumn;
-            if (colTagDevice != null)
-            {
-                colTagDevice.Items.Clear();
-                foreach (var dev in _deviceList)
-                {
-                    colTagDevice.Items.Add(dev.Name);
-                }
-            }
+            RefreshTagDeviceOptions();
 
             // 5.默认目录设为 程序运行目录下的Excel文件夹
             txtExportPath.Text = Path.Combine(Application.StartupPath, "ExcelData");
+            }
+            finally
+            {
+                _isBindingConfig = false;
+            }
+        }
+
+        /// <summary>刷新点位表“所属设备”下拉候选项（跟随设备增删改名）。</summary>
+        private void RefreshTagDeviceOptions()
+        {
+            if (dgvTags.Columns["colTagDevice"] is not DataGridViewComboBoxColumn col) return;
+            col.Items.Clear();
+            foreach (var dev in _deviceList)
+            {
+                col.Items.Add(dev.Name);
+            }
         }
 
         /// <summary>在顶部状态胶囊里显示一条临时提示，超时后自动恢复为“待机”，不阻塞界面。</summary>
@@ -277,6 +312,9 @@ namespace ModbusAcquisitionSystem
             // 选中最后一行并进入编辑模式
             dgvDevices.CurrentCell = dgvDevices.Rows[dgvDevices.Rows.Count - 1].Cells[0];
             dgvDevices.BeginEdit(true);
+
+            // 新设备名要立刻出现在点位表“所属设备”下拉里，否则点位无法挂到新设备
+            RefreshTagDeviceOptions();
         }
 
         //删除设备
@@ -291,8 +329,14 @@ namespace ModbusAcquisitionSystem
             var deviceToRemove = dgvDevices.CurrentRow.DataBoundItem as DeviceConfig;
             if (deviceToRemove != null)
             {
-                if (MessageBox.Show($"确定删除设备 {deviceToRemove.Name} 吗？", "确认", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                if (MessageBox.Show($"确定删除设备 {deviceToRemove.Name} 吗？\n该设备下的点位也会一并删除。", "确认", MessageBoxButtons.YesNo) == DialogResult.Yes)
                 {
+                    // 点位表里挂在该设备下的点位同步移除，避免变成“找不到所属设备”的孤儿点位
+                    var orphanTags = _allTags
+                        .Where(t => string.Equals(t.BindDeviceName, deviceToRemove.Name, StringComparison.Ordinal))
+                        .ToList();
+                    foreach (var t in orphanTags) _allTags.Remove(t);
+
                     _deviceList.Remove(deviceToRemove);
                 }
             }
@@ -304,8 +348,15 @@ namespace ModbusAcquisitionSystem
             dgvDevices.EndEdit();
 
             // 将 BindingList 转换为 List 并保存
-            ConfigManager.SaveConfig(_deviceList.ToList());
-            MessageBox.Show("设备配置已保存到 config.json！", "成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                ConfigManager.SaveConfig(_deviceList.ToList());
+                MessageBox.Show("设备配置已保存到 config.json！", "成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("保存失败：" + ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         //RTU与TCP动态灰度
         private void dgvDevices_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -360,6 +411,82 @@ namespace ModbusAcquisitionSystem
                     }
                 }
             }
+
+            // 记录设备名编辑前的旧值，改名后用它同步点位归属
+            if (dgvDevices.Columns[e.ColumnIndex].Name == "colDeviceName"
+                && dgvDevices.Rows[e.RowIndex].DataBoundItem is DeviceConfig dev)
+            {
+                _editingDeviceOldName = dev.Name;
+            }
+        }
+
+        private void dgvDevices_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (_isBindingConfig || e.RowIndex < 0) return;
+
+            string colName = dgvDevices.Columns[e.ColumnIndex].Name;
+
+            if (colName == "colDeviceName")
+            {
+                string? oldName = _editingDeviceOldName;
+                _editingDeviceOldName = null;
+
+                if (dgvDevices.Rows[e.RowIndex].DataBoundItem is DeviceConfig dev
+                    && !string.IsNullOrWhiteSpace(oldName)
+                    && !string.Equals(oldName, dev.Name, StringComparison.Ordinal))
+                {
+                    string newName = (dev.Name ?? "").Trim();
+
+                    // 空名回退
+                    if (newName.Length == 0)
+                    {
+                        RevertDeviceName(dev, oldName);
+                        MessageBox.Show("设备名不能为空，已恢复原名。", "提示");
+                        return;
+                    }
+
+                    // 重名回退：重名会让点位归属错并（保存时并入第一个同名设备）
+                    if (_deviceList.Any(d => !ReferenceEquals(d, dev) && string.Equals(d.Name, newName, StringComparison.Ordinal)))
+                    {
+                        RevertDeviceName(dev, oldName);
+                        MessageBox.Show($"设备名“{newName}”已存在，已恢复原名。", "提示");
+                        return;
+                    }
+
+                    dev.Name = newName;
+
+                    // 改名：把挂在这台设备下的点位一并改到新名下，避免保存点位时被丢弃
+                    foreach (var tag in _allTags)
+                    {
+                        if (string.Equals(tag.BindDeviceName, oldName, StringComparison.Ordinal))
+                        {
+                            tag.BindDeviceName = newName;
+                        }
+                    }
+                    RefreshTagDeviceOptions();
+                    dgvTags.Invalidate(); // 点位表里“所属设备”文字同步刷新
+                }
+            }
+            else if (colName == "colConnType")
+            {
+                // RTU/TCP 切换后，重新绘制无效字段的灰度
+                dgvDevices.Invalidate();
+            }
+        }
+
+        private void dgvDevices_RowsRemoved(object? sender, DataGridViewRowsRemovedEventArgs e)
+        {
+            if (_isBindingConfig) return;
+            RefreshTagDeviceOptions();
+        }
+
+        /// <summary>设备改名校验失败时回滚名称（回滚期间屏蔽联动事件）。</summary>
+        private void RevertDeviceName(DeviceConfig dev, string oldName)
+        {
+            _isBindingConfig = true;
+            try { dev.Name = oldName; }
+            finally { _isBindingConfig = false; }
+            dgvDevices.Invalidate();
         }
 
         private void dgvDevices_DataError(object sender, DataGridViewDataErrorEventArgs e)
@@ -378,6 +505,9 @@ namespace ModbusAcquisitionSystem
         private void btnnewaddtag_Click(object sender, EventArgs e)
         {
             dgvTags.EndEdit();
+
+            // 刷新下拉选项：让 Load 之后新加的设备也能被选中
+            RefreshTagDeviceOptions();
 
             // 默认归属给设备列表里的第一个设备（如果没有设备则提示）
             string defaultDeviceName = _deviceList.Count > 0 ? _deviceList[0].Name : "";
@@ -421,42 +551,61 @@ namespace ModbusAcquisitionSystem
             dgvTags.EndEdit();
 
             // 1. 先把所有设备的旧点位清空，准备重新分配
+            //    与轮询线程的 lock(device) 快照互斥，避免采集运行中枚举触发 InvalidOperationException
             foreach (var device in _deviceList)
             {
-                device.Tags.Clear();
+                lock (device) device.Tags.Clear();
             }
 
             // 2. 遍历全局点位列表，根据下拉框的归属，塞回对应设备
+            var orphans = new List<TagConfig>();
             foreach (var tag in _allTags)
             {
                 var targetDevice = _deviceList.FirstOrDefault(d => d.Name == tag.BindDeviceName);
                 if (targetDevice != null)
                 {
-                    targetDevice.Tags.Add(tag);
+                    lock (targetDevice) targetDevice.Tags.Add(tag);
                 }
                 else
                 {
-                    // 如果用户把设备删了，但点位还在，可以提示或者给个默认处理
-                    // MessageBox.Show($"点位 {tag.Name} 找不到所属设备，将被丢弃");
+                    orphans.Add(tag);
                 }
             }
 
             // 3. 保存整个设备树（现在点位已经挂载回正确的设备上了）
-            ConfigManager.SaveConfig(_deviceList.ToList());
-            MessageBox.Show("点位配置已保存！", "成功");
+            try
+            {
+                ConfigManager.SaveConfig(_deviceList.ToList());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("保存失败：" + ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (orphans.Count > 0)
+            {
+                string names = string.Join("、", orphans.Take(5).Select(t => t.Name));
+                string more = orphans.Count > 5 ? " 等" : "";
+                MessageBox.Show(
+                    $"已保存，但有 {orphans.Count} 个点位找不到所属设备，未写入配置：\n{names}{more}\n请重新指定这些点位的「所属设备」后再保存。",
+                    "部分点位未保存", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else
+            {
+                MessageBox.Show("点位配置已保存！", "成功");
+            }
         }
 
         private void btnStart_Click(object sender, EventArgs e)
         {
+            // 1. 先做前置校验，避免校验失败时残留定时器等半初始化状态
+            var devices = _deviceList.ToList();
+            if (!devices.Any()) { MessageBox.Show("请先添加设备！"); return; }
+
             //清空历史数据
             _historyData.Clear();
             _collectionStartTime = DateTime.Now;
-
-            _uiTimer.Start();
-
-            // 1. 获取当前配置
-            var devices = _deviceList.ToList();
-            if (!devices.Any()) { MessageBox.Show("请先添加设备！"); return; }
 
             // 2. 清空并初始化实时表格的数据源
             _rtRows.Clear();
@@ -464,7 +613,8 @@ namespace ModbusAcquisitionSystem
             {
                 if (dev.Tags == null || dev.Tags.Count == 0)
                     continue;
-                foreach (var tag in dev.Tags)
+                // 只采集“启用”的点位，与轮询引擎的过滤保持一致
+                foreach (var tag in dev.Tags.Where(t => t.Enabled))
                 {
                     _rtRows.Add(new RealtimeRow
                     {
@@ -546,18 +696,10 @@ namespace ModbusAcquisitionSystem
 
             ResizeCurveToggles();
 
-            // 4. 启动定时器，每 100ms 刷新一次图表（如果每秒采集一次，100ms刷新足够平滑）
-            if (_uiTimer == null)
-            {
-                _uiTimer = new System.Windows.Forms.Timer { Interval = 100 };
-                _uiTimer.Tick += (s, ev) => { formsPlot.Refresh(); };
-            }
+            // 4. 启动定时器，每 100ms 刷新一次图表（定时器已在构造函数中初始化并绑定）
             _uiTimer.Start();
 
-            // 5. 启动底层采集引擎（假设你之前写好了）
-            // 启动采集引擎
-            _engine.Start(devices);
-            _engine.OnDataReceived += Engine_OnDataReceived; // 确保没重复绑定
+            // 5. 启动底层采集引擎（事件已在构造函数中订阅，这里只启动，不得重复订阅）
             _engine.Start(devices);
 
             lblStatus.Text = "采集中...";
@@ -579,8 +721,11 @@ namespace ModbusAcquisitionSystem
         {
             if (this.IsDisposed) return;
 
-            this.BeginInvoke(new Action(() =>
+            // 窗体句柄可能在校验后被销毁，BeginInvoke 会抛异常，这里兜底吞掉
+            try
             {
+                this.BeginInvoke(new Action(() =>
+                {
                 // 清空历史数据报表，如果 tag 是 null，说明是设备连接失败，直接跳过历史记录
                 if (tag != null)
                 {
@@ -592,6 +737,12 @@ namespace ModbusAcquisitionSystem
                         Value = value,
                         IsError = (value == null)
                     });
+
+                    // 历史数据同样受 MAX_POINTS 约束：超出上限丢弃最老的记录，防止长期运行内存膨胀
+                    if (_historyData.Count > MAX_POINTS)
+                    {
+                        _historyData.RemoveRange(0, _historyData.Count - MAX_POINTS);
+                    }
                 }
 
                 // 【关键修复】：如果 tag 是 null，说明是设备连接失败（比如串口打不开）
@@ -641,7 +792,17 @@ namespace ModbusAcquisitionSystem
                         // ScottPlot 5 中，直接更新数据源列表后，可能不需要重新赋值，只需 Refresh
                     }
                 }
-            }));
+                else if (targetRow != null)
+                {
+                    // 单点位读取失败：行状态如实标记为异常，不能只把记录记到历史里
+                    targetRow.UpdateTime = "--";
+                    targetRow.Status = "读取失败";
+                    targetRow.IsError = true;
+                }
+                }));
+            }
+            catch (ObjectDisposedException) { }
+            catch (InvalidOperationException) { }
         }
 
         private void dgvRealtime_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -902,9 +1063,10 @@ namespace ModbusAcquisitionSystem
                 }
                 else
                 {
-                    row["最小值"] = "--";
-                    row["最大值"] = "--";
-                    row["平均值"] = "--";
+                    // double 列不能写字符串 "..."，写 DBNull（表格显示为空），否则会抛异常
+                    row["最小值"] = DBNull.Value;
+                    row["最大值"] = DBNull.Value;
+                    row["平均值"] = DBNull.Value;
                 }
                 dtStat.Rows.Add(row);
             }

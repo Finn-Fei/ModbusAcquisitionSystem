@@ -2,9 +2,11 @@
     Build distributable packages for ModbusAcquisitionSystem.
 
     Usage:
-        powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1 -Version 1.0.0
+        powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
+        powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1 -Version 1.0.1
 
-    Output (dist/):
+    Version defaults to the <Version> property in ModbusAcquisitionSystem.csproj
+    (single source of truth). Output (dist/):
         ModbusAcquisitionSystem-v<ver>-win-x64-standalone.zip          self-contained, runs anywhere
         ModbusAcquisitionSystem-v<ver>-win-x64-framework-dependent.zip  needs .NET 10 Desktop Runtime
 
@@ -16,7 +18,7 @@
     .ps1 files as ANSI and would mangle any Chinese literal.
 #>
 param(
-    [string]$Version = "1.0.0"
+    [string]$Version = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,6 +29,15 @@ $proj  = Join-Path $root "ModbusAcquisitionSystem.csproj"
 $stage = Join-Path $env:TEMP ("modbus-pkg-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 
 if (-not (Test-Path $proj)) { throw "csproj not found: $proj" }
+
+# Version: default to the csproj <Version> so the number has a single source
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $csprojXml = [xml](Get-Content $proj -Raw)
+    $Version = $csprojXml.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+    if ([string]::IsNullOrWhiteSpace($Version)) { throw "no <Version> found in csproj" }
+}
+Write-Host ("==> version: " + $Version)
+
 New-Item -ItemType Directory -Path $dist  -Force | Out-Null
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 

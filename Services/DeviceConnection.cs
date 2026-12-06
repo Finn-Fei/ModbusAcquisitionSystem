@@ -10,6 +10,8 @@ namespace ModbusAcquisitionSystem.Services
         private IModbusMaster? _master;
         private IDisposable? _transport;
 
+        public bool Connected => _master != null;
+
         public bool Connect(DeviceConfig config)
         {
             try
@@ -24,7 +26,21 @@ namespace ModbusAcquisitionSystem.Services
                 }
                 else
                 {
-                    var client = new TcpClient(config.IpAddress, config.TcpPort);
+                    // 带超时建连：目标不可达时不能无限阻塞轮询线程
+                    var client = new TcpClient();
+                    try
+                    {
+                        if (!client.ConnectAsync(config.IpAddress, config.TcpPort).Wait(TimeSpan.FromSeconds(3)))
+                        {
+                            client.Dispose();
+                            return false;
+                        }
+                    }
+                    catch
+                    {
+                        client.Dispose();
+                        return false;
+                    }
                     _master = ModbusIpMaster.CreateIp(client);
                     _transport = client;
                 }
@@ -35,16 +51,22 @@ namespace ModbusAcquisitionSystem.Services
             catch { Dispose(); return false; }
         }
 
-        public ushort[] ReadHoldingRegisters(byte slaveId, ushort address, ushort count)
+        /// <summary>按点位配置的功能码读取寄存器：03 = 保持寄存器，04 = 输入寄存器。</summary>
+        public ushort[] ReadRegisters(byte slaveId, ushort address, ushort count, string functionCode)
         {
             if (_master == null) throw new Exception("未连接");
-            return _master.ReadHoldingRegisters(slaveId, address, count);
+            // 宽松匹配：兼容配置里手写的 " 04"、带说明的历史写法
+            return (functionCode?.Trim() ?? "03") == "04"
+                ? _master.ReadInputRegisters(slaveId, address, count)
+                : _master.ReadHoldingRegisters(slaveId, address, count);
         }
 
         public void Dispose()
         {
-            _master?.Dispose();
-            _transport?.Dispose();
+            try { _master?.Dispose(); } catch { }
+            try { _transport?.Dispose(); } catch { }
+            _master = null;
+            _transport = null;
         }
     }
 }

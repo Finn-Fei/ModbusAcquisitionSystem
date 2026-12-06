@@ -303,7 +303,7 @@ namespace ModbusAcquisitionSystem
             lblVersion.Name = "lblVersion";
             lblVersion.Size = new Size(160, 18);
             lblVersion.TabIndex = 0;
-            lblVersion.Text = "Modbus 采集 · v1.0";
+            lblVersion.Text = ""; // 运行时由程序集版本填充（MainForm_Load）
             lblVersion.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // btnNavReport

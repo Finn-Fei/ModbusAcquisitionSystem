@@ -49,7 +49,9 @@
 - 多设备并发轮询，每台设备一个独立采集任务，互不阻塞
 - 实时数值表格 + 多曲线趋势图（ScottPlot 5），自动量程，十字准线读数
 - 采集异常按点位独立降级：某个点位读失败不影响同设备其它点位
-- 内存环形缓冲，最多保留 36000 个历史点，长时间运行不爆内存
+- 断线自动重连：连接失败或链路中断后按扫描周期自动重试，恢复后继续采集
+- 点位“启用”开关真实生效：关闭的点位不参与采集与显示
+- 内存环形缓冲，历史数据与曲线均受 36000 点上限约束，长时间运行不爆内存
 
 ### 历史报表
 - 按时间范围查询历史数据，附统计表（最大 / 最小 / 平均等）
@@ -91,10 +93,10 @@ dotnet run
 dotnet publish -c Release
 ```
 
-打包 Release 用的两个 zip（独立版 + 框架依赖版，输出到 `dist/`）：
+打包 Release 用的两个 zip（独立版 + 框架依赖版，输出到 `dist/`，版本号默认读取 csproj）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
 ```
 
 首次运行没有 `config.json` 时程序以空配置启动，先在「设备管理」页添加设备，再在「点位配置」页挂点位，保存后即可开始采集。
@@ -124,7 +126,7 @@ copy config.example.json config.json
       {
         "Name": "温度",
         "Address": 0,            // 寄存器起始地址（0 基）
-        "FunctionCode": "03",    // 预留字段，当前统一读保持寄存器
+        "FunctionCode": "03",    // 功能码：03 读保持寄存器 / 04 读输入寄存器
         "DataType": "Float32",   // Int16 / UInt16 / Float32（Float32 占 2 个寄存器）
         "WordOrder": "CDAB",     // Float32 字序：ABCD / CDAB
         "Scale": 1.0,            // 工程量系数：值 = 原始值 * Scale + Offset
@@ -159,7 +161,7 @@ copy config.example.json config.json
 
 ## 已知限制
 
-- 采集统一使用「读保持寄存器（03）」，输入寄存器（04）尚未接入
+- RTU 帧格式固定 8-N-1（数据位/校验位/停止位不可调），波特率可在设备表中配置
 - 表格滚动条与下拉编辑框的原生部分仍由系统绘制，深色皮肤下颜色不完全统一
 - 无鉴权与多用户体系，定位是单机工具
 
