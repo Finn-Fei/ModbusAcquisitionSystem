@@ -28,19 +28,19 @@ namespace ModbusAcquisitionSystem.UI
 
         // ---------- 文字 ----------
         public static Color Text = Color.FromArgb(31, 41, 55);
-        public static Color TextMuted = Color.FromArgb(107, 118, 136);
-        public static Color TextFaint = Color.FromArgb(152, 162, 178);
+        public static Color TextMuted = Color.FromArgb(91, 102, 120);
+        public static Color TextFaint = Color.FromArgb(112, 122, 138);
 
         // ---------- 主色 / 语义色 ----------
-        public static Color Primary = Color.FromArgb(47, 107, 255);
+        public static Color Primary = Color.FromArgb(29, 78, 216);
         public static Color PrimaryHover = Color.FromArgb(31, 90, 240);
         public static Color PrimarySoft = Color.FromArgb(234, 241, 255);
         public static Color NavActiveBorder = Color.FromArgb(210, 226, 255); // 导航选中态描边
         public static Color LogoFrom = Color.FromArgb(79, 132, 255);
         public static Color LogoTo = Color.FromArgb(37, 99, 235);
 
-        public static Color Success = Color.FromArgb(16, 185, 129);
-        public static Color SuccessHover = Color.FromArgb(5, 150, 105);
+        public static Color Success = Color.FromArgb(4, 120, 87);
+        public static Color SuccessHover = Color.FromArgb(6, 95, 70);
         public static Color SuccessSoft = Color.FromArgb(231, 248, 241);
         public static Color SuccessFore = Color.FromArgb(4, 120, 87);        // 绿底上的文字
 
@@ -60,8 +60,9 @@ namespace ModbusAcquisitionSystem.UI
 
         // ---------- 状态胶囊 ----------
         public static Color PillNeutralFill = Color.FromArgb(238, 242, 248);
-        public static Color PillNeutralDot = Color.FromArgb(152, 162, 178);
-        public static Color PillNeutralFore = Color.FromArgb(107, 118, 136);
+        public static Color PillNeutralDot = Color.FromArgb(112, 122, 138);
+        public static Color PillNeutralFore = Color.FromArgb(91, 102, 120);
+        public static Color WarningFore = Color.FromArgb(146, 64, 14);       // 琥珀底上的文字（部分在线）
 
         // ---------- 曲线配色（柔和但可区分） ----------
         public static Color[] ChartPalette =
@@ -85,12 +86,12 @@ namespace ModbusAcquisitionSystem.UI
 
         // ---------- 字体 ----------
         private const string Family = "Microsoft YaHei UI";
-        public static readonly Font BodyFont = new Font(Family, 9F, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font SmallFont = new Font(Family, 8.25F, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font CardTitleFont = new Font(Family, 10F, FontStyle.Bold, GraphicsUnit.Point);
-        public static readonly Font BrandFont = new Font(Family, 12F, FontStyle.Bold, GraphicsUnit.Point);
-        public static readonly Font GridFont = new Font(Family, 9F, FontStyle.Regular, GraphicsUnit.Point);
-        public static readonly Font GridHeaderFont = new Font(Family, 9F, FontStyle.Regular, GraphicsUnit.Point);
+        public static readonly Font BodyFont = new Font(Family, 10F, FontStyle.Regular, GraphicsUnit.Point);
+        public static readonly Font SmallFont = new Font(Family, 9F, FontStyle.Regular, GraphicsUnit.Point);
+        public static readonly Font CardTitleFont = new Font(Family, 11F, FontStyle.Bold, GraphicsUnit.Point);
+        public static readonly Font BrandFont = new Font(Family, 13F, FontStyle.Bold, GraphicsUnit.Point);
+        public static readonly Font GridFont = new Font(Family, 10F, FontStyle.Regular, GraphicsUnit.Point);
+        public static readonly Font GridHeaderFont = new Font(Family, 10F, FontStyle.Bold, GraphicsUnit.Point);
 
         /// <summary>把一套皮肤令牌整体套用到 Theme 上。</summary>
         public static void Use(SkinPalette p)
@@ -279,13 +280,13 @@ namespace ModbusAcquisitionSystem.UI
 
                 // 幂等挂载：换肤会重复调用 StyleGrid，先摘再挂，避免重复订阅
                 grid.CellPainting -= PaintComboCell;
-                grid.CellPainting += PaintComboCell;
+                grid.CellPainting += PaintComboCell!;
                 grid.CellPainting -= PaintCheckCell;
-                grid.CellPainting += PaintCheckCell;
+                grid.CellPainting += PaintCheckCell!;
                 grid.CellMouseDown -= ArrowComboMouseDown;
-                grid.CellMouseDown += ArrowComboMouseDown;
+                grid.CellMouseDown += ArrowComboMouseDown!;
                 grid.EditingControlShowing -= StyleComboEditor;
-                grid.EditingControlShowing += StyleComboEditor;
+                grid.EditingControlShowing += StyleComboEditor!;
 
                 SetDoubleBuffered(grid);
             }
@@ -296,7 +297,7 @@ namespace ModbusAcquisitionSystem.UI
         }
 
         /// <summary>复选列也自绘：系统勾选框在深色皮肤下是一块白，太跳。</summary>
-        private static void PaintCheckCell(object sender, DataGridViewCellPaintingEventArgs e)
+        private static void PaintCheckCell(object? sender, DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
             var grid = sender as DataGridView;
@@ -311,6 +312,7 @@ namespace ModbusAcquisitionSystem.UI
             var box = new Rectangle(e.CellBounds.X + (e.CellBounds.Width - size) / 2,
                                     e.CellBounds.Y + (e.CellBounds.Height - size) / 2,
                                     size, size);
+            if (e.Graphics == null) return;
             Theme.FillRounded(e.Graphics, box, 3.5f,
                 isChecked ? Theme.Primary : Theme.SurfaceAlt,
                 isChecked ? Theme.Primary : Theme.BorderStrong, 1f);
@@ -338,7 +340,7 @@ namespace ModbusAcquisitionSystem.UI
         }
 
         /// <summary>只有点在右侧箭头上才展开列表，点正文仍是普通选中，不改变原有编辑习惯。</summary>
-        private static void ArrowComboMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        private static void ArrowComboMouseDown(object? sender, DataGridViewCellMouseEventArgs e)
         {
             if (e.Button != MouseButtons.Left || e.RowIndex < 0 || e.ColumnIndex < 0) return;
             var grid = sender as DataGridView;
@@ -355,7 +357,7 @@ namespace ModbusAcquisitionSystem.UI
         }
 
         /// <summary>下拉列进入编辑时，把编辑器也刷成皮肤色，避免弹出白色方块。</summary>
-        private static void StyleComboEditor(object sender, DataGridViewEditingControlShowingEventArgs e)
+        private static void StyleComboEditor(object? sender, DataGridViewEditingControlShowingEventArgs e)
         {
             if (e.Control is ComboBox combo)
             {
@@ -366,7 +368,7 @@ namespace ModbusAcquisitionSystem.UI
         }
 
         /// <summary>给下拉列画一个跟随皮肤的小箭头（系统按钮在深色皮肤下是白块）。</summary>
-        private static void PaintComboCell(object sender, DataGridViewCellPaintingEventArgs e)
+        private static void PaintComboCell(object? sender, DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
             var grid = sender as DataGridView;
@@ -376,6 +378,7 @@ namespace ModbusAcquisitionSystem.UI
             e.PaintContent(e.CellBounds);
 
             var g = e.Graphics;
+            if (g == null || e.CellStyle == null) return;
             // 整块盖住系统画的按钮（含上下 1px 边），否则深色皮肤下会漏白边
             var btn = new Rectangle(e.CellBounds.Right - 28, e.CellBounds.Y, 28, e.CellBounds.Height);
             bool selected = (e.State & DataGridViewElementStates.Selected) != 0;

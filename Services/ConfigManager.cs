@@ -9,21 +9,40 @@ namespace ModbusAcquisitionSystem.Services
 
         public static string CurrentPath => ConfigPath;
 
-        public static List<DeviceConfig> LoadConfig()
+        public enum LoadStatus { Missing, Loaded, Empty, Corrupt, IoError }
+        public sealed record LoadResult(List<DeviceConfig> Devices, LoadStatus Status, string? BackupPath, string? Error);
+
+        public static LoadResult LoadConfigWithStatus()
         {
-            if (!File.Exists(ConfigPath)) return new List<DeviceConfig>();
+            if (!File.Exists(ConfigPath))
+                return new LoadResult(new List<DeviceConfig>(), LoadStatus.Missing, null, null);
             try
             {
                 string json = File.ReadAllText(ConfigPath);
-                return JsonSerializer.Deserialize<List<DeviceConfig>>(json) ?? new List<DeviceConfig>();
+                var devices = JsonSerializer.Deserialize<List<DeviceConfig>>(json);
+                if (devices == null)
+                    throw new InvalidDataException("配置根节点为 null");
+                if (!ConfigValidator.TryNormalize(devices))
+                    throw new InvalidDataException("配置包含空设备或空点位");
+                return new LoadResult(devices, devices.Count == 0 ? LoadStatus.Empty : LoadStatus.Loaded, null, null);
             }
-            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException)
             {
-                // 配置文件损坏：先把坏文件备份留证，再按空配置启动，避免程序起不来
-                try { File.Copy(ConfigPath, $"{ConfigPath}.bad-{DateTime.Now:yyyyMMddHHmmss}", true); } catch { }
-                return new List<DeviceConfig>();
+                string? backup = null;
+                try
+                {
+                    backup = $"{ConfigPath}.bad-{DateTime.Now:yyyyMMddHHmmss}";
+                    File.Copy(ConfigPath, backup, true);
+                }
+                catch { }
+                return new LoadResult(new List<DeviceConfig>(),
+                    ex is IOException or UnauthorizedAccessException ? LoadStatus.IoError : LoadStatus.Corrupt,
+                    backup, ex.Message);
             }
         }
+
+        // 兼容旧调用：只取设备列表；需要区分损坏状态时用 LoadConfigWithStatus
+        public static List<DeviceConfig> LoadConfig() => LoadConfigWithStatus().Devices;
 
         public static void SaveConfig(List<DeviceConfig> devices)
         {

@@ -11,6 +11,8 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
 
+    <!-- NModbus4/OpenTK 等旧包仅提供 .NET Framework 目标；其功能已在本项目实际运行验证 -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
     <Version>1.0.1</Version>
     <Product>Modbus 采集与实时监控系统</Product>
     <Company>Icemoon1115</Company>

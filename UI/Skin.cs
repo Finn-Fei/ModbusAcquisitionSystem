@@ -20,7 +20,7 @@ namespace ModbusAcquisitionSystem.UI
     /// <summary>一套完整的皮肤令牌。字段与 <see cref="Theme"/> 一一对应。</summary>
     public sealed class SkinPalette
     {
-        public string Name;
+        public string Name = "";
         public bool DarkTitleBar;
         public bool IsDark;
 
@@ -37,7 +37,7 @@ namespace ModbusAcquisitionSystem.UI
 
         public Color PillNeutralFill, PillNeutralDot, PillNeutralFore;
 
-        public Color[] ChartPalette;
+        public Color[] ChartPalette = Array.Empty<Color>();
 
         public Color PlotBackground, PlotGrid, PlotAxis, PlotLabel, Crosshair;
     }

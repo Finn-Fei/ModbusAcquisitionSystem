@@ -76,10 +76,15 @@ namespace ModbusAcquisitionSystem.UI
             string t = Text ?? string.Empty;
             bool running = t.Contains("采集") && !t.Contains("停止");
             bool error = t.Contains("失败") || t.Contains("错误") || t.Contains("异常");
+            bool partial = t.Contains("在线") && !t.Contains("全部在线");
 
             if (error)
             {
                 fill = Theme.DangerSoft; dot = Theme.Danger; fore = Theme.DangerFore;
+            }
+            else if (partial)
+            {
+                fill = Color.FromArgb(254, 243, 199); dot = Theme.Warning; fore = Theme.WarningFore;
             }
             else if (running)
             {

@@ -36,7 +36,7 @@ namespace ModbusAcquisitionSystem.UI
         }
 
         /// <summary>点选某个皮肤时触发。</summary>
-        public event Action<SkinKind> SkinSelected;
+        public event Action<SkinKind>? SkinSelected;
 
         [DefaultValue(SkinKind.Light)]
         public SkinKind Kind
