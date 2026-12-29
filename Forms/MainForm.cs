@@ -208,6 +208,7 @@ namespace ModbusAcquisitionSystem
         // 会话数据批次：后台事件只入队，UI 定时器批量消费，避免每样本 BeginInvoke 积压
         private readonly System.Collections.Concurrent.ConcurrentQueue<SampleEventArgs> _pendingSamples = new();
         private readonly System.Collections.Concurrent.ConcurrentQueue<DeviceStatusEventArgs> _pendingStatus = new();
+        private long _droppedSamples; // 背压丢弃计数：后台累加，UI 线程汇报并清零
         // 字典：点位全名 -> ScottPlot 的曲线对象
         private Dictionary<string, ScottPlot.Plottables.Scatter> _scatterMap = new Dictionary<string, ScottPlot.Plottables.Scatter>();
         private ScottPlot.Plottables.Crosshair? _crosshair;
@@ -1118,7 +1119,6 @@ namespace ModbusAcquisitionSystem
             while (_pendingSamples.Count > 50000 && _pendingSamples.TryDequeue(out _))
                 Interlocked.Increment(ref _droppedSamples);
         }
-        private long _droppedSamples;
 
         /// <summary>UI 线程每 100ms 批量消费样本，避免高频逐点 BeginInvoke 积压。</summary>
         private void ProcessPendingSamples()
@@ -1205,6 +1205,10 @@ namespace ModbusAcquisitionSystem
             // 批量淘汰历史，避免每条记录都搬运整个 List
             if (_historyData.Count > MAX_POINTS + HISTORY_TRIM_BATCH)
                 _historyData.RemoveRange(0, _historyData.Count - MAX_POINTS);
+
+            // 背压丢弃在 UI 线程汇报后清零，防止队列溢出被静默吞掉
+            long dropped = Interlocked.Exchange(ref _droppedSamples, 0);
+            if (dropped > 0) AppendLog($"界面繁忙，丢弃了 {dropped} 条最旧样本");
         }
 
         private void dgvRealtime_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)

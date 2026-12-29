@@ -12,7 +12,6 @@ namespace ModbusAcquisitionSystem.Services
         public static ReportData Build(IReadOnlyCollection<HistoryRecord> history)
         {
             var snapshot = history.ToList();
-            var tagKeys = snapshot.GroupBy(x => x.TagId).Select(g => g.First()).ToList();
 
             var dt = new DataTable();
             dt.Columns.Add("序号", typeof(int));

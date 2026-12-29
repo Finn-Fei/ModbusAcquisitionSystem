@@ -11,7 +11,6 @@ namespace ModbusAcquisitionSystem.Services
         private readonly object _gate = new();
         private IModbusMaster? _master;
         private IDisposable? _transport;
-        private TcpListener? _listener;
         private TcpClient? _tcpClient;
         private SerialPort? _serialPort;
         private int _abortVersion;
@@ -30,7 +29,6 @@ namespace ModbusAcquisitionSystem.Services
         {
             IModbusMaster? master;
             IDisposable? transport;
-            TcpListener? listener;
             TcpClient? tcp;
             SerialPort? serial;
             lock (_gate)
@@ -38,17 +36,14 @@ namespace ModbusAcquisitionSystem.Services
                 _abortVersion++;
                 master = _master;
                 transport = _transport;
-                listener = _listener;
                 tcp = _tcpClient;
                 serial = _serialPort;
                 _master = null;
                 _transport = null;
-                _listener = null;
                 _tcpClient = null;
                 _serialPort = null;
             }
 
-            try { listener?.Stop(); } catch { }
             try { tcp?.Close(); } catch { }
             try { serial?.Close(); } catch { }
             try { master?.Dispose(); } catch { }
@@ -68,7 +63,6 @@ namespace ModbusAcquisitionSystem.Services
 
             SerialPort? serial = null;
             TcpClient? tcp = null;
-            TcpListener? listener = null;
             IDisposable? transport = null;
             IModbusMaster? master = null;
             try
@@ -85,7 +79,7 @@ namespace ModbusAcquisitionSystem.Services
                 else if (config.IsTcpServer)
                 {
                     // 服务器模式：本机监听，等设备主动连入；超时未连入返回 false，由轮询引擎按周期重试
-                    tcp = AcceptClient(config, TimeSpan.FromSeconds(3), token, out listener);
+                    tcp = AcceptClient(config, TimeSpan.FromSeconds(3), token);
                     if (tcp == null) return false;
                     transport = tcp;
                     master = ModbusIpMaster.CreateIp(tcp);
@@ -112,7 +106,7 @@ namespace ModbusAcquisitionSystem.Services
                 {
                     if (_disposed || token.IsCancellationRequested || version != _abortVersion)
                     {
-                        CloseLocals(master, transport, tcp, serial, listener);
+                        CloseLocals(master, transport, tcp, serial);
                         return false;
                     }
 
@@ -120,47 +114,33 @@ namespace ModbusAcquisitionSystem.Services
                     _transport = transport;
                     _tcpClient = tcp;
                     _serialPort = serial;
-                    _listener = null;
                 }
                 return true;
             }
-            catch (OperationCanceledException) { CloseLocals(master, transport, tcp, serial, listener); return false; }
+            catch (OperationCanceledException) { CloseLocals(master, transport, tcp, serial); return false; }
             catch
             {
                 // 单次连接失败不是最终 Dispose：关闭本轮资源后允许下一轮重连
-                CloseLocals(master, transport, tcp, serial, listener);
+                CloseLocals(master, transport, tcp, serial);
                 return false;
             }
         }
 
-        /// <summary>服务器模式：在本地地址监听并等待设备连入。超时/取消返回 null，监听器在 finally 中释放。</summary>
-        private static TcpClient? AcceptClient(DeviceConfig config, TimeSpan timeout,
-            CancellationToken token, out TcpListener? publishedListener)
+        /// <summary>服务器模式：在本地地址监听并等待设备连入。超时/取消返回 null，监听器在退出时释放。</summary>
+        private static TcpClient? AcceptClient(DeviceConfig config, TimeSpan timeout, CancellationToken token)
         {
-            publishedListener = null;
             try
             {
                 IPAddress addr = ResolveListenAddress(config.IpAddress);
                 var listener = new TcpListener(addr, config.TcpPort);
-                publishedListener = listener;
-                listener.Start();
                 try
                 {
+                    listener.Start();
                     var acceptTask = listener.AcceptTcpClientAsync();
                     try
                     {
                         // WaitAsync 只结束等待；listener.Stop 会让底层 Accept 完成并被观察
                         return acceptTask.WaitAsync(timeout, token).GetAwaiter().GetResult();
-                    }
-                    catch (TimeoutException)
-                    {
-                        CloseLateAcceptedClient(acceptTask);
-                        return null;
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        CloseLateAcceptedClient(acceptTask);
-                        return null;
                     }
                     catch
                     {
@@ -171,13 +151,10 @@ namespace ModbusAcquisitionSystem.Services
                 finally
                 {
                     try { listener.Stop(); } catch { }
-                    publishedListener = null;
                 }
             }
             catch
             {
-                try { publishedListener?.Stop(); } catch { }
-                publishedListener = null;
                 return null;
             }
         }
@@ -209,9 +186,8 @@ namespace ModbusAcquisitionSystem.Services
         }
 
         private static void CloseLocals(IModbusMaster? master, IDisposable? transport,
-            TcpClient? tcp, SerialPort? serial, TcpListener? listener)
+            TcpClient? tcp, SerialPort? serial)
         {
-            try { listener?.Stop(); } catch { }
             try { tcp?.Close(); } catch { }
             try { serial?.Close(); } catch { }
             try { master?.Dispose(); } catch { }

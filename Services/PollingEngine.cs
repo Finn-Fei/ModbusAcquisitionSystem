@@ -40,9 +40,6 @@ namespace ModbusAcquisitionSystem.Services
 
         public bool IsRunning => _sessionActive;
 
-        public string Start(IReadOnlyList<DeviceConfig> devices)
-            => Task.Run(() => StartAsync(devices)).GetAwaiter().GetResult();
-
         /// <summary>启动新会话；若旧会话仍在退出，会先等待其停止，避免两轮轮询并存。</summary>
         public async Task<string> StartAsync(IReadOnlyList<DeviceConfig> devices, string? sessionId = null)
         {
@@ -167,24 +164,6 @@ namespace ModbusAcquisitionSystem.Services
                 // 等在途读取/事件发布结束；enabled=false 后不会再产生该设备样本
                 lock (_emitGate) { }
             }
-        }
-
-        /// <summary>删除设备时彻底停止其任务。</summary>
-        public void StopDevice(string deviceId)
-        {
-            Runner? runner;
-            lock (_gate)
-            {
-                runner = _runners.FirstOrDefault(r => r.Device.Id == deviceId);
-                if (runner != null) _runners.Remove(runner);
-            }
-            if (runner == null) return;
-            runner.Active = false;
-            try { runner.Cts.Cancel(); } catch { }
-            runner.Connection.Abort();
-            if (runner.Task.IsCompleted) runner.Cts.Dispose();
-            else runner.Task.ContinueWith(_ => runner.Cts.Dispose(), CancellationToken.None,
-                TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         }
 
         private async Task PollDevice(Runner runner, CancellationToken token)

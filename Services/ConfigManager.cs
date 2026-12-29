@@ -41,9 +41,6 @@ namespace ModbusAcquisitionSystem.Services
             }
         }
 
-        // 兼容旧调用：只取设备列表；需要区分损坏状态时用 LoadConfigWithStatus
-        public static List<DeviceConfig> LoadConfig() => LoadConfigWithStatus().Devices;
-
         public static void SaveConfig(List<DeviceConfig> devices)
         {
             var options = new JsonSerializerOptions { WriteIndented = true };

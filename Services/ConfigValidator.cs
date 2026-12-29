@@ -133,11 +133,5 @@ namespace ModbusAcquisitionSystem.Services
             do { id = Guid.NewGuid().ToString("N"); } while (!used.Add(id));
             return id;
         }
-
-        /// <summary>兼容调用：无法规范化时抛 <see cref="InvalidDataException"/>。</summary>
-        public static void Normalize(IEnumerable<DeviceConfig> devices)
-        {
-            if (!TryNormalize(devices)) throw new InvalidDataException("配置中包含 null 设备或点位");
-        }
     }
 }

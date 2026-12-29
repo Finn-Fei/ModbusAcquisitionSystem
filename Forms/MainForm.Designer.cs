@@ -225,8 +225,6 @@ namespace ModbusAcquisitionSystem
             lblStatus.Text = "待机";
             lblStatus.TextAlign = ContentAlignment.MiddleCenter;
             //
-            //
-            //
             // btnStart
             // 
             btnStart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
