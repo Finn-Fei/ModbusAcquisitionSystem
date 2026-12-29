@@ -76,7 +76,7 @@ namespace ModbusAcquisitionSystem.UI
             string t = Text ?? string.Empty;
             bool running = t.Contains("采集") && !t.Contains("停止");
             bool error = t.Contains("失败") || t.Contains("错误") || t.Contains("异常");
-            bool partial = t.Contains("在线") && !t.Contains("全部在线");
+            bool partial = (t.Contains("在线") && !t.Contains("全部在线")) || t.Contains("无启用设备");
 
             if (error)
             {

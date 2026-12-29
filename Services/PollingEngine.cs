@@ -204,7 +204,10 @@ namespace ModbusAcquisitionSystem.Services
                                 EmitSample(runner, null!, null, DateTime.Now);
                                 linkDownNotified = true;
                             }
-                            await DelaySafe(Math.Max(device.ScanIntervalMs, 1000), token);
+                            // TCP 服务器模式：监听窗口只有 Connect 内的 3 秒，失败后尽快重开监听，
+                            // 否则设备在重试等待的空档拨入会被拒绝（拨入型设备不会立刻重试）
+                            int retryWait = device.IsTcpServer ? 100 : Math.Max(device.ScanIntervalMs, 1000);
+                            await DelaySafe(retryWait, token);
                             continue;
                         }
                         // 连接建立的瞬间用户可能已停用设备：不要上报“已连接”，立即断开并回到停用等待

@@ -12,7 +12,13 @@ namespace ModbusAcquisitionSystem.Models
         public string Name { get; set; } = "新设备";
         // RTU / RS485 / RS422 都是串口（后两者只是电气接口不同，协议同为 Modbus RTU）/ TCP 以太网
         public string ConnectionType { get; set; } = "RTU";
-        public bool Enabled { get; set; } = true; // 采集开关：未启用的设备不参与采集
+        // 采集开关：未启用的设备不参与采集；后台轮询线程会读取，用 volatile 保证跨线程可见性
+        private volatile bool _enabled = true;
+        public bool Enabled
+        {
+            get => _enabled;
+            set => _enabled = value;
+        }
 
         // RTU 参数
         public string PortName { get; set; } = "COM1";
